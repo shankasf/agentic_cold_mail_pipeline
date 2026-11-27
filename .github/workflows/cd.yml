@@ -30,7 +30,7 @@ jobs:
   # Build and push Docker image
   docker:
     name: Build Docker Image
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, central-biggestserver, general-ci]
     needs: ci
     permissions:
       contents: read
@@ -39,13 +39,13 @@ jobs:
       image_tag: ${{ steps.meta.outputs.tags }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -53,7 +53,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -62,7 +62,7 @@ jobs:
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
         with:
           context: ./frontend
           push: true
@@ -76,7 +76,7 @@ jobs:
   # Deploy to staging (on push to main)
   deploy-staging:
     name: Deploy to Staging
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, central-biggestserver, general-ci]
     needs: docker
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     environment:
@@ -84,7 +84,7 @@ jobs:
       url: ${{ vars.STAGING_URL }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Deploy to staging
         run: |
@@ -112,7 +112,7 @@ jobs:
   # Deploy to production (manual trigger only)
   deploy-production:
     name: Deploy to Production
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, central-biggestserver, general-ci]
     needs: docker
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production'
     environment:
@@ -120,7 +120,7 @@ jobs:
       url: ${{ vars.PRODUCTION_URL }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Deploy to production
         run: |
@@ -148,14 +148,14 @@ jobs:
   # Create bug report on failure
   bug-report:
     name: Create Bug Report
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, central-biggestserver, general-ci]
     needs: [ci, docker]
     if: always() && (needs.ci.result == 'failure' || needs.docker.result == 'failure')
     permissions:
       issues: write
     steps:
       - name: Create failure issue
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
             const workflow = '${{ github.workflow }}';

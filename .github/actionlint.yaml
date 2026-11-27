@@ -1,0 +1,6 @@
+# Custom labels of the self-hosted runners on biggestServer.
+self-hosted-runner:
+  labels:
+    - central-biggestserver
+    - general-ci
+    - trusted-main
